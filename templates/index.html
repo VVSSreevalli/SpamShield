@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Spam Detector</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+    <!-- Tesseract OCR -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@2.1.5/dist/tesseract.min.js"></script>
+
+</head>
+
+<body data-active-tab="{{ active_tab }}">
+
+<header>
+    <h1>SpamShield</h1>
+    <p>Detect spam across text, URLs, and images</p>
+</header>
+
+<div class="tabs">
+    <a href="/?tab=text"><button>Text</button></a>
+    <a href="/?tab=url"><button>URL</button></a>
+    <a href="/?tab=image"><button>Image</button></a>
+</div>
+
+<!-- TEXT -->
+
+<div id="text" class="section {% if active_tab == 'text' %}active{% endif %}">
+    <h2>Text Spam Detection</h2>
+
+<form method="POST" action="/predict">
+    <select name="textType">
+        <option>SMS</option>
+        <option>Email</option>
+        <option>News</option>
+    </select>
+
+    <textarea name="message" placeholder="Enter message..." required></textarea>
+
+    <button type="submit">🔍 Check Spam</button>
+</form>
+
+{% if prediction %}
+<div class="result-box {{ 'spam' if prediction == 'Spam' else 'safe' }}">
+    {{ prediction }}
+</div>
+{% endif %}
+
+</div>
+
+<!-- URL -->
+
+<div id="url" class="section {% if active_tab == 'url' %}active{% endif %}">
+    <h2>URL Detection</h2>
+
+<form method="POST" action="/check_url">
+    <input type="text" name="url" placeholder="Enter URL" required>
+
+    <button type="submit">🌐 Analyze URL</button>
+</form>
+
+{% if url_result %}
+<div class="result-box {{ 'spam' if 'Spam' in url_result else 'safe' }}">
+    {{ url_result }}
+</div>
+{% endif %}
+
+</div>
+
+<!-- IMAGE -->
+
+<div id="image" class="section {% if active_tab == 'image' %}active{% endif %}">
+    <h2>Image Detection (OCR)</h2>
+
+<input type="file" id="imageInput" accept="image/*" onchange="previewImage()">
+
+<br><br>
+<img id="preview" style="max-width:200px; display:none;" />
+
+<br><br>
+<button onclick="checkImage()">🖼️ Analyze Image</button>
+
+<p id="imageResult"></p>
+
+</div>
+
+</body>
+</html>
